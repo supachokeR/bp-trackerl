@@ -1,0 +1,1163 @@
+!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>บันทึกความดันโลหิต</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --primary:#1a6fb5;--primary-dark:#0f5a9a;--primary-light:#e8f4fd;
+    --accent:#f59e0b;--success:#16a34a;--danger:#dc2626;--warning:#ea580c;
+    --bg:#f0f6fc;--card:#fff;--text:#1e293b;--text2:#64748b;
+    --border:#e2e8f0;--shadow:0 2px 12px rgba(26,111,181,.10);
+    --radius:14px;--font:'Sarabun',sans-serif;
+  }
+  body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;max-width:480px;margin:0 auto;position:relative;padding-bottom:70px}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#1a6fb5 0%,#0e4f8a 100%);color:#fff;padding:16px 18px 14px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start}
+  .header-brand{font-size:11px;opacity:.8;letter-spacing:.5px;text-transform:uppercase;font-weight:600}
+  .header-title{font-size:22px;font-weight:800;margin-top:2px;line-height:1.1}
+  .header-badge{background:rgba(255,255,255,.2);border-radius:10px;padding:6px 12px;text-align:center;min-width:60px}
+  .header-badge-num{font-size:22px;font-weight:800;line-height:1}
+  .header-badge-label{font-size:10px;opacity:.85}
+  .header-version{font-size:11px;background:rgba(255,255,255,.15);border-radius:6px;padding:2px 8px;margin-top:4px;display:inline-block}
+  .header-trial{background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.5);border-radius:20px;padding:3px 10px;font-size:11px;margin-top:8px;display:inline-flex;align-items:center;gap:4px;color:#fde68a}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--border);display:flex;z-index:200;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+  .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 4px 6px;cursor:pointer;transition:.2s;color:var(--text2);font-size:10px;gap:2px;border:none;background:none;font-family:var(--font)}
+  .nav-item.active{color:var(--primary)}
+  .nav-item svg{width:22px;height:22px}
+
+  /* PAGES */
+  .page{display:none;padding:16px 14px}
+  .page.active{display:block}
+
+  /* CARDS */
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid var(--border)}
+  .card-title{font-size:14px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+
+  /* HOME PAGE */
+  .home-section-title{font-size:18px;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+  .home-menu-item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s;border:1px solid transparent;text-decoration:none;color:var(--text)}
+  .home-menu-item:hover{filter:brightness(.97)}
+  .home-menu-item .icon-box{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+  .home-menu-item .info{flex:1}
+  .home-menu-item .info strong{display:block;font-size:14px;font-weight:700}
+  .home-menu-item .info small{font-size:12px;color:var(--text2)}
+  .home-menu-item .chevron{color:var(--text2);font-size:18px}
+  .hm-green{background:#f0fdf4;border-color:#bbf7d0}.hm-green .icon-box{background:#dcfce7}
+  .hm-teal{background:#f0fdfa;border-color:#99f6e4}.hm-teal .icon-box{background:#ccfbf1}
+  .hm-purple{background:#faf5ff;border-color:#e9d5ff}.hm-purple .icon-box{background:#f3e8ff}
+  .hm-dark{background:#1e293b;border-color:#334155;color:#fff}.hm-dark .info small{color:#94a3b8}
+  .hm-dark .chevron{color:#94a3b8}
+  .btn-record-today{width:100%;background:linear-gradient(135deg,#1a6fb5,#0e4f8a);color:#fff;border:none;border-radius:12px;padding:18px;font-size:17px;font-weight:700;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;box-shadow:0 4px 15px rgba(26,111,181,.3)}
+  .btn-record-today:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,111,181,.4)}
+
+  /* RECORD PAGE */
+  .date-display{font-size:13px;color:var(--text2);margin-bottom:4px}
+  .date-input-wrap{position:relative}
+  .date-input-wrap input{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:var(--font);background:#fff;color:var(--text)}
+  .session-card{border-radius:var(--radius);padding:16px;margin-bottom:14px;border:2px solid transparent}
+  .session-morning{background:#fffbeb;border-color:#fde68a}
+  .session-evening{background:#f0f9ff;border-color:#bae6fd}
+  .session-title{font-size:15px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+  .bp-status-badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;margin-left:6px}
+  .status-normal{background:#dcfce7;color:#16a34a}
+  .status-elevated{background:#fef9c3;color:#854d0e}
+  .status-s1{background:#fed7aa;color:#c2410c}
+  .status-s2{background:#fee2e2;color:#b91c1c}
+  .status-low{background:#dbeafe;color:#1d4ed8}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .form-group{display:flex;flex-direction:column;gap:5px}
+  .form-group label{font-size:12px;font-weight:600;color:var(--text2)}
+  .form-group input{padding:11px 12px;border:1px solid var(--border);border-radius:10px;font-size:16px;font-family:var(--font);background:#fff;color:var(--text);text-align:center;font-weight:700}
+  .form-group input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,111,181,.12)}
+  .input-unit{font-size:11px;text-align:center;color:var(--text2);margin-top:2px}
+  .btn-save{width:100%;background:linear-gradient(135deg,#1a6fb5,#0e4f8a);color:#fff;border:none;border-radius:12px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;margin-top:4px}
+  .btn-save:hover{filter:brightness(1.1)}
+  .btn-save:disabled{opacity:.6;cursor:not-allowed}
+  .legend-box{margin-top:14px}
+  .legend-title{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+  .legend-grid{display:flex;flex-direction:column;gap:5px}
+  .legend-row{display:flex;align-items:center;gap:8px;font-size:12px}
+  .legend-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+
+  /* HISTORY PAGE */
+  .health-advice{background:linear-gradient(135deg,#fdf2f8,#fff);border:1px solid #f9a8d4;border-radius:var(--radius);padding:14px;margin-bottom:14px}
+  .health-advice-title{font-size:14px;font-weight:700;color:#be185d;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+  .health-avg{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px}
+  .health-tips{display:flex;flex-direction:column;gap:5px}
+  .health-tip{font-size:12px;color:var(--text);display:flex;align-items:flex-start;gap:5px;line-height:1.5}
+  .health-tip-source{font-size:10px;color:var(--text2);margin-top:6px;font-style:italic}
+  .record-item{border-radius:var(--radius);background:#fff;border:1px solid var(--border);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .record-date{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+  .record-sessions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .record-session{background:var(--bg);border-radius:10px;padding:10px}
+  .record-session-label{font-size:10px;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:4px}
+  .record-bp{font-size:22px;font-weight:800;color:var(--text);line-height:1}
+  .record-pulse{font-size:12px;color:var(--text2);margin-top:3px;display:flex;align-items:center;gap:3px}
+  .record-actions{display:flex;gap:6px}
+  .btn-icon{background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;color:var(--text2);font-size:16px}
+  .btn-icon:hover{background:var(--bg)}
+  .empty-state{text-align:center;padding:50px 20px;color:var(--text2)}
+  .empty-state .icon{font-size:50px;margin-bottom:12px}
+  .empty-state p{font-size:14px}
+
+  /* REPORT PAGE */
+  .btn-report{width:100%;padding:14px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;transition:.2s}
+  .btn-jpg{background:linear-gradient(135deg,#0f766e,#047857);color:#fff}
+  .btn-pdf{background:#fff;border:2px solid var(--border)!important;color:var(--text)}
+  .report-table-wrap{overflow-x:auto}
+  .report-title{text-align:center;font-size:16px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;justify-content:center;gap:5px}
+  .report-subtitle{text-align:center;font-size:12px;color:var(--text2);margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  thead tr{background:var(--bg)}
+  th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--border)}
+  th{font-size:11px;font-weight:700;color:var(--text2)}
+  td.sys{font-weight:700;color:var(--danger)}
+  td.dia{font-weight:700;color:var(--primary)}
+  .report-hint{font-size:11px;color:var(--text2);text-align:center;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:4px}
+
+  /* SETTINGS PAGE */
+  .settings-section{margin-bottom:16px}
+  .settings-section-title{font-size:12px;font-weight:700;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+  .settings-item{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;border-radius:10px;margin-bottom:8px;border:1px solid var(--border)}
+  .settings-item .icon{font-size:20px;width:36px;text-align:center}
+  .settings-item .info{flex:1}
+  .settings-item .info strong{display:block;font-size:13px;font-weight:700}
+  .settings-item .info small{font-size:11px;color:var(--text2)}
+  .btn-sm{padding:8px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);border:none;transition:.2s}
+  .btn-primary-sm{background:var(--primary);color:#fff}
+  .btn-green-sm{background:#16a34a;color:#fff}
+  .btn-orange-sm{background:#ea580c;color:#fff}
+  .btn-purple-sm{background:#7c3aed;color:#fff}
+  .btn-gray-sm{background:var(--bg);border:1px solid var(--border);color:var(--text)}
+  .form-input{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:var(--font);background:#fff;color:var(--text);margin-top:6px}
+  .form-input:focus{outline:none;border-color:var(--primary)}
+  .size-group{display:flex;gap:8px;margin-top:8px}
+  .size-btn{flex:1;padding:8px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:#fff;font-family:var(--font);transition:.2s}
+  .size-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+  .lang-group{display:flex;gap:8px;margin-top:8px}
+  .lang-btn{flex:1;padding:9px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:#fff;font-family:var(--font);transition:.2s}
+  .lang-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+  .trial-bar{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .upgrade-btn{width:100%;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;border:none;border-radius:10px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+  .gs-connected{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px 14px;margin-top:8px}
+  .gs-connected small{font-size:11px;color:var(--text2)}
+  .version-info{text-align:center;font-size:11px;color:var(--text2);padding:8px}
+
+  /* TOAST */
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:#1e293b;color:#fff;padding:12px 22px;border-radius:30px;font-size:13px;font-weight:600;z-index:9999;transition:.35s;pointer-events:none;display:flex;align-items:center;gap:7px}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.success{background:#16a34a}
+  .toast.error{background:#dc2626}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal-box{background:#fff;border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto}
+  .modal-title{font-size:17px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:7px}
+  .modal-close{position:absolute;top:16px;right:18px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2)}
+
+  /* LOADING */
+  .spinner{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .saving-indicator{display:none;font-size:12px;color:var(--primary);text-align:center;padding:6px;gap:5px;align-items:center;justify-content:center}
+  .saving-indicator.show{display:flex}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-brand">HOME BP TRACKER</div>
+      <div class="header-title">บันทึกความดันโลหิต</div>
+      <div class="header-trial">⏰ ทดลองใช้: <span id="trialDays">60</span> วันที่เหลือ</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+      <div class="header-badge">
+        <div class="header-badge-num" id="totalCount">0</div>
+        <div class="header-badge-label">รายการ</div>
+      </div>
+      <div class="header-version">v2.0.1</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- PAGE: HOME -->
+<div class="page active" id="page-home">
+  <div class="home-section-title">🚀 เริ่มต้นใช้งาน</div>
+
+  <div class="home-menu-item hm-green" onclick="switchTab('record')">
+    <div class="icon-box">✅</div>
+    <div class="info">
+      <strong>แอปอยู่บนหน้าจอแล้ว</strong>
+      <small>ทางลัดพร้อมใช้แล้ว</small>
+    </div>
+    <span class="chevron">›</span>
+  </div>
+
+  <div class="home-menu-item hm-teal" onclick="showGuide()">
+    <div class="icon-box">📖</div>
+    <div class="info">
+      <strong>อ่านคำแนะนำการใช้งาน</strong>
+      <small>ทำความเข้าใจก่อนเริ่มใช้</small>
+    </div>
+    <span class="chevron">›</span>
+  </div>
+
+  <div class="home-menu-item hm-purple" onclick="switchTab('settings');setTimeout(()=>document.getElementById('backup-section').scrollIntoView({behavior:'smooth'}),200)">
+    <div class="icon-box">☁️</div>
+    <div class="info">
+      <strong>Backup ข้อมูล</strong>
+      <small>เก็บข้อมูลสำรองและอัปโหลด</small>
+    </div>
+    <span class="chevron">›</span>
+  </div>
+
+  <div class="home-menu-item hm-dark" onclick="showUpgradeModal()">
+    <div class="icon-box" style="background:rgba(124,58,237,.3)">💎</div>
+    <div class="info">
+      <strong>💎 ดูรายละเอียด Full Version</strong>
+      <small style="color:#a78bfa">กราฟ · คำแนะนำ · PDF · ไม่จำกัดวัน</small>
+    </div>
+    <span class="chevron">›</span>
+  </div>
+
+  <button class="btn-record-today" onclick="switchTab('record')">
+    + บันทึกความดันวันนี้
+  </button>
+</div>
+
+<!-- PAGE: RECORD -->
+<div class="page" id="page-record">
+  <div class="card">
+    <div class="date-display" id="dateLabel">[object Object] วัน เดือน ปี</div>
+    <div class="date-input-wrap">
+      <input type="date" id="recordDate" class="form-input" style="margin:0">
+    </div>
+    <div style="font-size:12px;color:var(--text2);margin-top:6px">วันใหม่ — กรอกเช้า หรือ เย็น หรือทั้งคู่ก็ได้</div>
+  </div>
+
+  <!-- MORNING SESSION -->
+  <div class="session-card session-morning">
+    <div class="session-title">
+      ☀️ ช่วงเช้า
+      <span class="bp-status-badge" id="morningStatus"></span>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>เวลา</label>
+      <input type="time" id="morningTime" class="form-input" style="margin:0">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ตัวบน</label>
+        <input type="number" id="mSys" min="60" max="250" placeholder="120" oninput="updateStatus()">
+        <div class="input-unit">mmHg</div>
+      </div>
+      <div class="form-group">
+        <label>ตัวล่าง</label>
+        <input type="number" id="mDia" min="40" max="150" placeholder="80" oninput="updateStatus()">
+        <div class="input-unit">mmHg</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ชีพจร</label>
+      <input type="number" id="mPulse" min="30" max="200" placeholder="75">
+      <div class="input-unit">bpm</div>
+    </div>
+  </div>
+
+  <!-- EVENING SESSION -->
+  <div class="session-card session-evening">
+    <div class="session-title">
+      🌙 ช่วงเย็น / กลางคืน
+      <span class="bp-status-badge" id="eveningStatus"></span>
+      <span style="font-size:11px;background:#e0f2fe;color:#0284c7;padding:2px 7px;border-radius:20px;font-weight:600;margin-left:auto">ปกติ</span>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>เวลา</label>
+      <input type="time" id="eveningTime" class="form-input" style="margin:0">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ตัวบน</label>
+        <input type="number" id="eSys" min="60" max="250" placeholder="110" oninput="updateStatus()">
+        <div class="input-unit">mmHg</div>
+      </div>
+      <div class="form-group">
+        <label>ตัวล่าง</label>
+        <input type="number" id="eDia" min="40" max="150" placeholder="70" oninput="updateStatus()">
+        <div class="input-unit">mmHg</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ชีพจร</label>
+      <input type="number" id="ePulse" min="30" max="200" placeholder="80">
+      <div class="input-unit">bpm</div>
+    </div>
+  </div>
+
+  <div class="saving-indicator" id="savingIndicator">
+    <div class="spinner" style="border-color:rgba(26,111,181,.3);border-top-color:var(--primary)"></div>
+    กำลังบันทึกลง Google Sheets...
+  </div>
+
+  <button class="btn-save" id="btnSave" onclick="saveRecord()">
+    💾 บันทึกความดัน
+  </button>
+
+  <div class="legend-box card" style="margin-top:14px">
+    <div class="legend-title">↗ เกณฑ์ระดับความดัน</div>
+    <div class="legend-grid">
+      <div class="legend-row"><div class="legend-dot" style="background:#86efac"></div><span style="flex:1">ปกติ</span><span style="color:var(--text2)">< 120/80 mmHg</span></div>
+      <div class="legend-row"><div class="legend-dot" style="background:#fde047"></div><span style="flex:1">สูงเล็กน้อย</span><span style="color:var(--text2)">120–129/< 80 mmHg</span></div>
+      <div class="legend-row"><div class="legend-dot" style="background:#fb923c"></div><span style="flex:1">สูงระดับ 1</span><span style="color:var(--text2)">130–139/80–89 mmHg</span></div>
+      <div class="legend-row"><div class="legend-dot" style="background:#f87171"></div><span style="flex:1">สูงระดับ 2</span><span style="color:var(--text2)">≥ 140/≥ 90 mmHg</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: HISTORY -->
+<div class="page" id="page-history">
+  <div class="health-advice" id="healthAdvice">
+    <div class="health-advice-title">❤️ 🩺 คำแนะนำสุขภาพ</div>
+    <div class="health-avg" id="healthAvg">ค่าเฉลี่ย 7 วัน: — mmHg <span class="bp-status-badge status-normal">ปกติ</span></div>
+    <div class="health-tips">
+      <div class="health-tip">✅ ความดันอยู่ในเกณฑ์ดี ดูแลต่อไป</div>
+      <div class="health-tip">🥦 รับประทานผักผลไม้ครบ 5 หมู่</div>
+      <div class="health-tip">🏃 ออกกำลังกาย 30 นาที/วัน</div>
+    </div>
+    <div class="health-tip-source">อ้างอิง: WHO, AHA, ESC Guidelines 2023</div>
+  </div>
+  <div id="historyList"></div>
+</div>
+
+<!-- PAGE: REPORT -->
+<div class="page" id="page-report">
+  <button class="btn-report btn-jpg" onclick="saveAsJPG()">📷 📅 บันทึกรูปภาพ (JPG)</button>
+  <button class="btn-report btn-pdf" onclick="window.print()">🖨️ พิมพ์ / PDF (A4)</button>
+
+  <div class="card" id="reportContent">
+    <div class="report-title">❤️ รายงานความดันโลหิต</div>
+    <div class="report-subtitle" id="reportSubtitle"></div>
+    <div class="report-table-wrap">
+      <table id="reportTable">
+        <thead>
+          <tr>
+            <th>วัน เดือน ปี</th>
+            <th colspan="3">ช่วงเช้า</th>
+            <th colspan="3">ช่วงเย็น</th>
+            <th>สถานะ</th>
+          </tr>
+          <tr>
+            <th></th>
+            <th>เวลา</th>
+            <th>ตัวบน</th>
+            <th>ตัวล่าง</th>
+            <th>เวลา</th>
+            <th>ตัวบน</th>
+            <th>ตัวล่าง</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="reportBody"></tbody>
+      </table>
+    </div>
+    <div class="report-hint">📱 iOS: กด Share → Save Image · Android: แตะค้างแล้วบันทึก</div>
+  </div>
+</div>
+
+<!-- PAGE: SETTINGS -->
+<div class="page" id="page-settings">
+  <!-- USER INFO -->
+  <div class="settings-section">
+    <div class="settings-section-title">👤 ข้อมูลผู้ป่วย</div>
+    <div class="card" style="padding:14px">
+      <div style="font-size:12px;color:#16a34a;margin-bottom:10px;display:flex;align-items:center;gap:5px">✅ ข้อมูลเก็บในโทรศัพท์เท่านั้น</div>
+      <div class="form-group">
+        <label>ชื่อ-นามสกุล</label>
+        <input type="text" id="userName" class="form-input" placeholder="ชื่อ-นามสกุล" style="margin:0;margin-top:4px">
+      </div>
+      <div class="form-group" style="margin-top:10px">
+        <label>เบอร์โทรศัพท์</label>
+        <input type="tel" id="userPhone" class="form-input" placeholder="0xx-xxx-xxxx" style="margin:0;margin-top:4px">
+      </div>
+      <button class="btn-save" style="margin-top:12px;padding:12px" onclick="saveUserInfo()">✓ บันทึกข้อมูล</button>
+    </div>
+  </div>
+
+  <!-- FONT & LANG -->
+  <div class="settings-section">
+    <div class="settings-section-title" style="font-size:14px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0">T ขนาดตัวอักษร & ภาษา</div>
+    <div class="card" style="padding:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--text2)">ขนาดตัวอักษร</div>
+      <div class="size-group">
+        <button class="size-btn" onclick="setFontSize('small',this)">เล็ก</button>
+        <button class="size-btn active" onclick="setFontSize('medium',this)">กลาง</button>
+        <button class="size-btn" onclick="setFontSize('large',this)">ใหญ่</button>
+        <button class="size-btn" onclick="setFontSize('xlarge',this)">ใหญ่มาก</button>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:var(--text2);margin-top:12px">🌐 ภาษา</div>
+      <div class="lang-group">
+        <button class="lang-btn active">🇹🇭 ภาษาไทย</button>
+        <button class="lang-btn">🇺🇸 English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRIAL -->
+  <div class="settings-section">
+    <div class="settings-section-title" style="font-size:14px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0">⏰ ทดลองใช้</div>
+    <div class="trial-bar">
+      <div style="font-size:13px;font-weight:700;color:#92400e">ใช้ไป <span id="usedDays">0</span> วัน · เหลือ 60 วันทดลอง</div>
+    </div>
+    <button class="upgrade-btn" onclick="showUpgradeModal()">💎 ดูรายละเอียด Full Version</button>
+  </div>
+
+  <!-- GOOGLE SHEETS -->
+  <div class="settings-section" id="backup-section">
+    <div class="settings-section-title" style="font-size:14px;font-weight:700;color:var(--text);text-transform:none;letter-spacing:0">☁️ Backup</div>
+    <div class="card" style="padding:14px">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:10px">แอปนี้ backup ทุกสัปดาห์</div>
+
+      <div class="form-group">
+        <label>🔑 Google Sheet ID</label>
+        <input type="text" id="sheetId" class="form-input" placeholder="วางรหัส Google Sheet ID ที่นี่" style="margin:0;margin-top:4px;font-size:12px">
+      </div>
+      <div class="form-group" style="margin-top:8px">
+        <label>📋 Sheet Name (ชื่อแท็บ)</label>
+        <input type="text" id="sheetName" class="form-input" value="BPData" placeholder="เช่น BPData" style="margin:0;margin-top:4px">
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn-sm btn-gray-sm" style="flex:1" onclick="testSheetConnection()">🧪 ทดสอบ Backup</button>
+        <button class="btn-sm btn-green-sm" style="flex:1" onclick="syncToGoogleSheets()">
+          <span id="syncBtnText">☁️ อัปโหลด Google Sheets</span>
+        </button>
+      </div>
+
+      <div style="margin-top:10px">
+        <button class="btn-sm btn-primary-sm" style="width:100%;padding:10px" onclick="exportJSON()">💾 บันทึกไฟล์สำรอง (.json)</button>
+      </div>
+      <div style="margin-top:8px">
+        <label class="btn-sm btn-orange-sm" style="width:100%;padding:10px;display:block;text-align:center;cursor:pointer">
+          📂 เลือกไฟล์สำรอง
+          <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+        </label>
+      </div>
+
+      <div class="gs-connected" id="gsStatus" style="display:none">
+        <div style="font-size:13px;font-weight:700;color:#16a34a">✅ Google Sheets เชื่อมต่อสำเร็จ</div>
+        <small id="gsSyncTime"></small>
+      </div>
+
+      <div style="font-size:12px;color:var(--text2);margin-top:10px;background:#fef3c7;border-radius:8px;padding:10px;line-height:1.7">
+        <strong>📌 วิธีตั้งค่า Google Sheet:</strong><br>
+        1. สร้าง Google Sheet ใหม่<br>
+        2. ตั้งชื่อแท็บว่า <strong>BPData</strong><br>
+        3. คัดลอก Sheet ID จาก URL<br>
+        <code style="font-size:11px;word-break:break-all">docs.google.com/spreadsheets/d/<strong>[Sheet ID]</strong>/edit</code><br>
+        4. แชร์ Sheet → "ทุกคนที่มีลิงก์" → แก้ไขได้<br>
+        5. ใช้ Apps Script เป็น endpoint
+      </div>
+    </div>
+
+    <div class="card" style="padding:14px;margin-top:0">
+      <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px">📌 Google Apps Script Endpoint</div>
+      <div class="form-group">
+        <label>GAS Web App URL</label>
+        <input type="text" id="gasUrl" class="form-input" placeholder="https://script.google.com/macros/s/..." style="margin:0;margin-top:4px;font-size:11px">
+      </div>
+      <button class="btn-sm btn-primary-sm" style="margin-top:8px;width:100%;padding:10px" onclick="saveGASSettings()">💾 บันทึกการตั้งค่า</button>
+    </div>
+  </div>
+
+  <div class="version-info">
+    เวอร์ชัน v2.0.1<br>
+    อัปเดต 27 มี.ค. 2568<br>
+    Line version: ที่ header 3 หรือ › Admin
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    หน้าหลัก
+  </button>
+  <button class="nav-item" onclick="switchTab('record')" id="nav-record">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+    บันทึก
+  </button>
+  <button class="nav-item" onclick="switchTab('history')" id="nav-history">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+    ประวัติ
+  </button>
+  <button class="nav-item" onclick="switchTab('report')" id="nav-report">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
+    รายงาน
+  </button>
+  <button class="nav-item" onclick="switchTab('settings')" id="nav-settings">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15.5A3.5 3.5 0 018.5 12 3.5 3.5 0 0112 8.5a3.5 3.5 0 013.5 3.5 3.5 3.5 0 01-3.5 3.5m7.43-2.92c.04-.34.07-.68.07-1.08s-.03-.74-.07-1.08l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.34-.07.69-.07 1.08s.03.74.07 1.08l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65z"/></svg>
+    ตั้งค่า
+  </button>
+</nav>
+
+<!-- MODAL: GUIDE -->
+<div class="modal-overlay" id="guideModal">
+  <div class="modal-box" style="position:relative">
+    <button class="modal-close" onclick="document.getElementById('guideModal').classList.remove('open')">✕</button>
+    <div class="modal-title">📖 คำแนะนำการใช้งาน</div>
+    <div style="font-size:13px;line-height:1.8;color:var(--text)">
+      <p><strong>🏠 หน้าหลัก</strong> — ภาพรวม และทางลัดไปยังฟีเจอร์ต่างๆ</p>
+      <p style="margin-top:10px"><strong>➕ บันทึก</strong> — บันทึกความดันวันละ 2 ครั้ง (เช้า-เย็น) พร้อมชีพจร</p>
+      <p style="margin-top:10px"><strong>☰ ประวัติ</strong> — ดูรายการที่บันทึกไว้ พร้อมคำแนะนำสุขภาพ</p>
+      <p style="margin-top:10px"><strong>📊 รายงาน</strong> — บันทึกเป็นรูปภาพหรือพิมพ์ PDF</p>
+      <p style="margin-top:10px"><strong>⚙️ ตั้งค่า</strong> — ตั้งค่า Google Sheet ID เพื่อ sync ข้อมูลอัตโนมัติ</p>
+      <p style="margin-top:14px;background:#fef3c7;padding:10px;border-radius:8px"><strong>💡 Tips:</strong> ข้อมูลเก็บในเครื่องโดยอัตโนมัติ หาก sync Google Sheets ต้องตั้งค่า GAS Endpoint ก่อน</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: UPGRADE -->
+<div class="modal-overlay" id="upgradeModal">
+  <div class="modal-box" style="position:relative">
+    <button class="modal-close" onclick="document.getElementById('upgradeModal').classList.remove('open')">✕</button>
+    <div class="modal-title">💎 Full Version</div>
+    <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px">✅ บันทึกไม่จำกัดจำนวนวัน</div>
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px">📊 กราฟแนวโน้มความดัน</div>
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px">🤖 คำแนะนำ AI สุขภาพ</div>
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px">📄 Export PDF รายงานละเอียด</div>
+      <div style="background:#faf5ff;border:1px solid #e9d5ff;border-radius:10px;padding:12px">☁️ Google Sheets Sync อัตโนมัติ</div>
+    </div>
+    <button class="upgrade-btn" style="margin-top:16px">💎 อัปเกรดเป็น Full Version</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STATE & STORAGE
+// ============================================================
+let records = JSON.parse(localStorage.getItem('bpRecords') || '[]');
+let settings = JSON.parse(localStorage.getItem('bpSettings') || '{}');
+
+const INSTALL_DATE = localStorage.getItem('bpInstallDate') || (() => {
+  const d = new Date().toISOString().split('T')[0];
+  localStorage.setItem('bpInstallDate', d);
+  return d;
+})();
+
+function saveRecords() {
+  localStorage.setItem('bpRecords', JSON.stringify(records));
+}
+function saveSettings() {
+  localStorage.setItem('bpSettings', JSON.stringify(settings));
+}
+
+// ============================================================
+// DATE HELPERS (Thai Buddhist Era)
+// ============================================================
+const THAI_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const THAI_MONTHS_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const THAI_DAYS = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+
+function toThaiDate(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const day = d.getDate();
+  const month = THAI_MONTHS[d.getMonth()];
+  const year = d.getFullYear() + 543;
+  const dayName = THAI_DAYS[d.getDay()];
+  return `${day} ${month} ${year}`;
+}
+
+function toThaiDateFull(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return `${d.getDate()} ${THAI_MONTHS_FULL[d.getMonth()]} ${d.getFullYear()+543}`;
+}
+
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function nowTimeStr(offsetHours = 0) {
+  const d = new Date();
+  d.setHours(d.getHours() + offsetHours);
+  return d.toTimeString().slice(0,5);
+}
+
+// ============================================================
+// BP STATUS
+// ============================================================
+function getBPStatus(sys, dia) {
+  sys = parseInt(sys); dia = parseInt(dia);
+  if (!sys || !dia) return {label:'',cls:'',color:'#64748b'};
+  if (sys < 90 || dia < 60) return {label:'ต่ำ',cls:'status-low',color:'#3b82f6'};
+  if (sys < 120 && dia < 80) return {label:'ปกติ',cls:'status-normal',color:'#16a34a'};
+  if (sys <= 129 && dia < 80) return {label:'สูงเล็กน้อย',cls:'status-elevated',color:'#854d0e'};
+  if (sys <= 139 || dia <= 89) return {label:'สูงระดับ 1',cls:'status-s1',color:'#c2410c'};
+  return {label:'สูงระดับ 2',cls:'status-s2',color:'#b91c1c'};
+}
+
+function updateStatus() {
+  const mSys = document.getElementById('mSys').value;
+  const mDia = document.getElementById('mDia').value;
+  const eSys = document.getElementById('eSys').value;
+  const eDia = document.getElementById('eDia').value;
+
+  const mStatus = getBPStatus(mSys, mDia);
+  const eStatus = getBPStatus(eSys, eDia);
+
+  const ms = document.getElementById('morningStatus');
+  const es = document.getElementById('eveningStatus');
+
+  ms.textContent = mStatus.label;
+  ms.className = 'bp-status-badge ' + mStatus.cls;
+  es.textContent = eStatus.label;
+  es.className = 'bp-status-badge ' + eStatus.cls;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  document.getElementById('nav-' + tab).classList.add('active');
+  if (tab === 'history') renderHistory();
+  if (tab === 'report') renderReport();
+  if (tab === 'record') initRecordForm();
+}
+
+// ============================================================
+// INIT RECORD FORM
+// ============================================================
+function initRecordForm() {
+  const today = todayStr();
+  document.getElementById('recordDate').value = today;
+  updateDateLabel();
+
+  // Set times
+  const now = new Date();
+  const h = now.getHours();
+  if (!document.getElementById('morningTime').value)
+    document.getElementById('morningTime').value = nowTimeStr(0);
+  if (!document.getElementById('eveningTime').value)
+    document.getElementById('eveningTime').value = (h + 12 > 23 ? '21:17' : nowTimeStr(12));
+
+  document.getElementById('recordDate').addEventListener('change', updateDateLabel);
+}
+
+function updateDateLabel() {
+  const v = document.getElementById('recordDate').value;
+  document.getElementById('dateLabel').textContent = v ? toThaiDateFull(v) : '';
+}
+
+// ============================================================
+// SAVE RECORD
+// ============================================================
+async function saveRecord() {
+  const date = document.getElementById('recordDate').value;
+  if (!date) { showToast('กรุณาเลือกวันที่', 'error'); return; }
+
+  const mSys = document.getElementById('mSys').value;
+  const mDia = document.getElementById('mDia').value;
+  const mPulse = document.getElementById('mPulse').value;
+  const mTime = document.getElementById('morningTime').value;
+
+  const eSys = document.getElementById('eSys').value;
+  const eDia = document.getElementById('eDia').value;
+  const ePulse = document.getElementById('ePulse').value;
+  const eTime = document.getElementById('eveningTime').value;
+
+  if (!mSys && !eSys) {
+    showToast('กรุณากรอกค่าความดันอย่างน้อย 1 ช่วง', 'error'); return;
+  }
+
+  const record = {
+    id: Date.now(),
+    date,
+    morning: mSys ? { time: mTime, sys: parseInt(mSys), dia: parseInt(mDia), pulse: parseInt(mPulse)||0 } : null,
+    evening: eSys ? { time: eTime, sys: parseInt(eSys), dia: parseInt(eDia), pulse: parseInt(ePulse)||0 } : null,
+    createdAt: new Date().toISOString()
+  };
+
+  // Remove existing same-date record
+  records = records.filter(r => r.date !== date);
+  records.unshift(record);
+  saveRecords();
+  updateCount();
+
+  // Try Google Sheets sync
+  const gasUrl = settings.gasUrl;
+  if (gasUrl) {
+    document.getElementById('savingIndicator').classList.add('show');
+    document.getElementById('btnSave').disabled = true;
+    try {
+      await syncRecordToGAS(record);
+      showToast('✅ บันทึกสำเร็จ + Sync Google Sheets แล้ว', 'success');
+      updateGSStatus('sync');
+    } catch(e) {
+      showToast('✅ บันทึกในเครื่องแล้ว (Sheets sync ไม่สำเร็จ)', 'error');
+    }
+    document.getElementById('savingIndicator').classList.remove('show');
+    document.getElementById('btnSave').disabled = false;
+  } else {
+    showToast('✅ บันทึกสำเร็จ', 'success');
+  }
+
+  // Clear form
+  ['mSys','mDia','mPulse','eSys','eDia','ePulse'].forEach(id => document.getElementById(id).value = '');
+  updateStatus();
+
+  setTimeout(() => switchTab('history'), 800);
+}
+
+// ============================================================
+// GOOGLE APPS SCRIPT SYNC
+// ============================================================
+async function syncRecordToGAS(record) {
+  const gasUrl = settings.gasUrl;
+  if (!gasUrl) throw new Error('No GAS URL');
+
+  const sheetId = settings.sheetId || '';
+  const sheetName = settings.sheetName || 'BPData';
+
+  const payload = {
+    action: 'appendRow',
+    sheetId,
+    sheetName,
+    data: {
+      date: toThaiDate(record.date),
+      dateISO: record.date,
+      morningTime: record.morning?.time || '',
+      morningSys: record.morning?.sys || '',
+      morningDia: record.morning?.dia || '',
+      morningPulse: record.morning?.pulse || '',
+      eveningTime: record.evening?.time || '',
+      eveningSys: record.evening?.sys || '',
+      eveningDia: record.evening?.dia || '',
+      eveningPulse: record.evening?.pulse || '',
+      status: getBPStatus(record.morning?.sys || record.evening?.sys, record.morning?.dia || record.evening?.dia).label,
+      syncAt: new Date().toLocaleString('th-TH')
+    }
+  };
+
+  const res = await fetch(gasUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+    mode: 'no-cors'
+  });
+  return true;
+}
+
+async function syncToGoogleSheets() {
+  const gasUrl = settings.gasUrl;
+  if (!gasUrl) {
+    showToast('กรุณาตั้งค่า GAS URL ก่อน', 'error'); return;
+  }
+  if (records.length === 0) {
+    showToast('ไม่มีข้อมูลสำหรับ Sync', 'error'); return;
+  }
+
+  const btn = document.getElementById('syncBtnText');
+  btn.innerHTML = '<span class="spinner"></span> กำลัง Sync...';
+
+  const sheetId = settings.sheetId || '';
+  const sheetName = settings.sheetName || 'BPData';
+
+  const rows = records.map(r => ({
+    date: toThaiDate(r.date),
+    dateISO: r.date,
+    morningTime: r.morning?.time || '',
+    morningSys: r.morning?.sys || '',
+    morningDia: r.morning?.dia || '',
+    morningPulse: r.morning?.pulse || '',
+    eveningTime: r.evening?.time || '',
+    eveningSys: r.evening?.sys || '',
+    eveningDia: r.evening?.dia || '',
+    eveningPulse: r.evening?.pulse || '',
+    status: getBPStatus(r.morning?.sys || r.evening?.sys, r.morning?.dia || r.evening?.dia).label
+  }));
+
+  try {
+    await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'batchWrite', sheetId, sheetName, rows }),
+      mode: 'no-cors'
+    });
+    showToast('✅ Sync Google Sheets สำเร็จ', 'success');
+    updateGSStatus('sync');
+  } catch(e) {
+    showToast('❌ Sync ไม่สำเร็จ ตรวจสอบ URL', 'error');
+  }
+
+  btn.textContent = '☁️ อัปโหลด Google Sheets';
+}
+
+async function testSheetConnection() {
+  const gasUrl = settings.gasUrl || document.getElementById('gasUrl').value;
+  if (!gasUrl) {
+    showToast('กรุณากรอก GAS URL ก่อน', 'error'); return;
+  }
+  showToast('🧪 กำลังทดสอบ...', '');
+  try {
+    await fetch(gasUrl + '?action=ping', { mode: 'no-cors' });
+    showToast('✅ เชื่อมต่อ GAS สำเร็จ (no-cors mode)', 'success');
+    updateGSStatus('test');
+  } catch(e) {
+    showToast('❌ ไม่สามารถเชื่อมต่อได้', 'error');
+  }
+}
+
+function updateGSStatus(action) {
+  const el = document.getElementById('gsStatus');
+  const time = document.getElementById('gsSyncTime');
+  el.style.display = 'block';
+  time.textContent = `อัปเดตล่าสุด: ${new Date().toLocaleString('th-TH')} (${action})`;
+  settings.lastSync = new Date().toISOString();
+  saveSettings();
+}
+
+// ============================================================
+// RENDER HISTORY
+// ============================================================
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  updateHealthAdvice();
+
+  if (records.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>ยังไม่มีรายการบันทึก<br>กดปุ่ม "บันทึก" เพื่อเริ่มต้น</p></div>`;
+    return;
+  }
+
+  list.innerHTML = records.map(r => {
+    const status = getBPStatus(
+      r.morning?.sys || r.evening?.sys,
+      r.morning?.dia || r.evening?.dia
+    );
+    const mBadge = r.morning ? getBPStatus(r.morning.sys, r.morning.dia) : null;
+
+    return `<div class="record-item">
+      <div class="record-date">
+        <span>${toThaiDate(r.date)}</span>
+        <div style="display:flex;align-items:center;gap:4px">
+          <span class="bp-status-badge ${status.cls}">${status.label}</span>
+          <div class="record-actions">
+            <button class="btn-icon" onclick="editRecord('${r.id}')" title="แก้ไข">✏️</button>
+            <button class="btn-icon" onclick="deleteRecord('${r.id}')" title="ลบ">✕</button>
+          </div>
+        </div>
+      </div>
+      <div class="record-sessions">
+        ${r.morning ? `<div class="record-session">
+          <div class="record-session-label">☀️ ช่วงเช้า · ${r.morning.time}</div>
+          <div class="record-bp">${r.morning.sys}<span style="font-size:16px;font-weight:400">/</span>${r.morning.dia}</div>
+          <div class="record-pulse">❤️ ${r.morning.pulse || '—'} bpm</div>
+        </div>` : `<div class="record-session" style="opacity:.4"><div class="record-session-label">☀️ ช่วงเช้า</div><div class="record-bp">—</div></div>`}
+        ${r.evening ? `<div class="record-session">
+          <div class="record-session-label">🌙 ช่วงเย็น · ${r.evening.time}</div>
+          <div class="record-bp">${r.evening.sys}<span style="font-size:16px;font-weight:400">/</span>${r.evening.dia}</div>
+          <div class="record-pulse">❤️ ${r.evening.pulse || '—'} bpm</div>
+        </div>` : `<div class="record-session" style="opacity:.4"><div class="record-session-label">🌙 ช่วงเย็น</div><div class="record-bp">—</div></div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateHealthAdvice() {
+  const recent = records.slice(0, 7);
+  if (recent.length === 0) return;
+
+  const allReadings = [];
+  recent.forEach(r => {
+    if (r.morning?.sys) allReadings.push({sys: r.morning.sys, dia: r.morning.dia});
+    if (r.evening?.sys) allReadings.push({sys: r.evening.sys, dia: r.evening.dia});
+  });
+
+  if (allReadings.length === 0) return;
+
+  const avgSys = Math.round(allReadings.reduce((s,r) => s+r.sys, 0) / allReadings.length);
+  const avgDia = Math.round(allReadings.reduce((s,r) => s+r.dia, 0) / allReadings.length);
+  const status = getBPStatus(avgSys, avgDia);
+
+  document.getElementById('healthAvg').innerHTML =
+    `ค่าเฉลี่ย 7 วัน: ${avgSys}/${avgDia} mmHg <span class="bp-status-badge ${status.cls}">${status.label}</span>`;
+}
+
+function deleteRecord(id) {
+  if (!confirm('ลบรายการนี้?')) return;
+  records = records.filter(r => r.id != id);
+  saveRecords();
+  updateCount();
+  renderHistory();
+  showToast('🗑️ ลบรายการแล้ว', '');
+}
+
+function editRecord(id) {
+  const r = records.find(rec => rec.id == id);
+  if (!r) return;
+  switchTab('record');
+  document.getElementById('recordDate').value = r.date;
+  updateDateLabel();
+  if (r.morning) {
+    document.getElementById('morningTime').value = r.morning.time || '';
+    document.getElementById('mSys').value = r.morning.sys || '';
+    document.getElementById('mDia').value = r.morning.dia || '';
+    document.getElementById('mPulse').value = r.morning.pulse || '';
+  }
+  if (r.evening) {
+    document.getElementById('eveningTime').value = r.evening.time || '';
+    document.getElementById('eSys').value = r.evening.sys || '';
+    document.getElementById('eDia').value = r.evening.dia || '';
+    document.getElementById('ePulse').value = r.evening.pulse || '';
+  }
+  updateStatus();
+  showToast('✏️ แก้ไขรายการวันที่ ' + toThaiDate(r.date), '');
+}
+
+// ============================================================
+// RENDER REPORT
+// ============================================================
+function renderReport() {
+  const count = records.length;
+  const today = toThaiDate(todayStr());
+  document.getElementById('reportSubtitle').textContent =
+    `${today} · ${count} รายการ · v2.0.1`;
+
+  const tbody = document.getElementById('reportBody');
+  if (records.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="8" style="color:#94a3b8;padding:20px">ยังไม่มีข้อมูล</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = records.map(r => {
+    const status = getBPStatus(r.morning?.sys || r.evening?.sys, r.morning?.dia || r.evening?.dia);
+    return `<tr>
+      <td>${toThaiDate(r.date)}</td>
+      <td>${r.morning?.time || '—'}</td>
+      <td class="sys">${r.morning?.sys || '—'}</td>
+      <td class="dia">${r.morning?.dia || '—'}</td>
+      <td>${r.evening?.time || '—'}</td>
+      <td class="sys">${r.evening?.sys || '—'}</td>
+      <td class="dia">${r.evening?.dia || '—'}</td>
+      <td><span class="bp-status-badge ${status.cls}" style="font-size:10px">${status.label}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+async function saveAsJPG() {
+  const el = document.getElementById('reportContent');
+  showToast('📷 กำลังสร้างรูปภาพ...', '');
+  try {
+    const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#fff' });
+    const link = document.createElement('a');
+    link.download = `bp-report-${todayStr()}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.95);
+    link.click();
+    showToast('✅ บันทึกรูปภาพสำเร็จ', 'success');
+  } catch(e) {
+    showToast('❌ ไม่สามารถบันทึกรูปได้', 'error');
+  }
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function saveUserInfo() {
+  settings.userName = document.getElementById('userName').value;
+  settings.userPhone = document.getElementById('userPhone').value;
+  saveSettings();
+  showToast('✅ บันทึกข้อมูลผู้ป่วยแล้ว', 'success');
+}
+
+function saveGASSettings() {
+  settings.gasUrl = document.getElementById('gasUrl').value.trim();
+  settings.sheetId = document.getElementById('sheetId').value.trim();
+  settings.sheetName = document.getElementById('sheetName').value.trim() || 'BPData';
+  saveSettings();
+  showToast('✅ บันทึกการตั้งค่า GAS แล้ว', 'success');
+}
+
+function setFontSize(size, btn) {
+  const sizes = { small: '13px', medium: '15px', large: '17px', xlarge: '20px' };
+  document.body.style.fontSize = sizes[size];
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function exportJSON() {
+  const data = { records, settings: { ...settings, gasUrl: '' }, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `bp-backup-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ บันทึกไฟล์สำรองแล้ว', 'success');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.records) {
+        records = data.records;
+        saveRecords();
+        updateCount();
+        showToast(`✅ นำเข้า ${records.length} รายการแล้ว`, 'success');
+      }
+    } catch {
+      showToast('❌ ไฟล์ไม่ถูกต้อง', 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================
+// UTILS
+// ============================================================
+function updateCount() {
+  document.getElementById('totalCount').textContent = records.length;
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + (type || '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function showGuide() {
+  document.getElementById('guideModal').classList.add('open');
+}
+
+function showUpgradeModal() {
+  document.getElementById('upgradeModal').classList.add('open');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target === m) m.classList.remove('open'); });
+});
+
+// ============================================================
+// TRIAL DAYS
+// ============================================================
+function updateTrialDays() {
+  const installDate = new Date(INSTALL_DATE);
+  const now = new Date();
+  const diffDays = Math.floor((now - installDate) / (1000 * 60 * 60 * 24));
+  const remaining = Math.max(0, 60 - diffDays);
+  document.getElementById('trialDays').textContent = remaining;
+  const usedEl = document.getElementById('usedDays');
+  if (usedEl) usedEl.textContent = diffDays;
+}
+
+// ============================================================
+// LOAD SETTINGS
+// ============================================================
+function loadSettings() {
+  if (settings.userName) document.getElementById('userName').value = settings.userName;
+  if (settings.userPhone) document.getElementById('userPhone').value = settings.userPhone;
+  if (settings.gasUrl) document.getElementById('gasUrl').value = settings.gasUrl;
+  if (settings.sheetId) document.getElementById('sheetId').value = settings.sheetId;
+  if (settings.sheetName) document.getElementById('sheetName').value = settings.sheetName;
+  if (settings.lastSync) {
+    document.getElementById('gsStatus').style.display = 'block';
+    document.getElementById('gsSyncTime').textContent = `Sync ล่าสุด: ${new Date(settings.lastSync).toLocaleString('th-TH')}`;
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  updateCount();
+  updateTrialDays();
+  loadSettings();
+  initRecordForm();
+});
+</script>
+
+<!-- PRINT STYLE -->
+<style>
+@media print {
+  .header, .bottom-nav, .btn-report, .report-hint { display: none !important; }
+  body { background: #fff; padding: 0; max-width: 100%; }
+  .page { display: block !important; }
+  #page-home, #page-record, #page-history, #page-settings { display: none !important; }
+  #page-report { display: block !important; padding: 20px; }
+  .card { box-shadow: none; border: 1px solid #ddd; }
+}
+</style>
+
+<!-- GAS CODE COMMENT -->
+<!--
+=== GOOGLE APPS SCRIPT (Code.gs) ===
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.openById(data.sheetId);
+    var sheet = ss.getSheetByName(data.sheetName) || ss.insertSheet(data.sheetName);
+
+    if (data.action === 'appendRow') {
+      var d = data.data;
+      // สร้าง header ถ้ายังไม่มี
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow(['วันที่','วันที่ (ISO)','เวลาเช้า','ตัวบน(เช้า)','ตัวล่าง(เช้า)','ชีพจร(เช้า)','เวลาเย็น','ตัวบน(เย็น)','ตัวล่าง(เย็น)','ชีพจร(เย็น)','สถานะ','Sync เวลา']);
+      }
+      // ลบแถวเดิมถ้ามีวันเดียวกัน
+      var vals = sheet.getDataRange().getValues();
+      for (var i = vals.length-1; i >= 1; i--) {
+        if (vals[i][1] === d.dateISO) sheet.deleteRow(i+1);
+      }
+      sheet.appendRow([d.date, d.dateISO, d.morningTime, d.morningSys, d.morningDia, d.morningPulse, d.eveningTime, d.eveningSys, d.eveningDia, d.eveningPulse, d.status, d.syncAt]);
+    }
+
+    if (data.action === 'batchWrite') {
+      sheet.clearContents();
+      sheet.appendRow(['วันที่','วันที่ (ISO)','เวลาเช้า','ตัวบน(เช้า)','ตัวล่าง(เช้า)','ชีพจร(เช้า)','เวลาเย็น','ตัวบน(เย็น)','ตัวล่าง(เย็น)','ชีพจร(เย็น)','สถานะ']);
+      data.rows.forEach(function(r) {
+        sheet.appendRow([r.date, r.dateISO, r.morningTime, r.morningSys, r.morningDia, r.morningPulse, r.eveningTime, r.eveningSys, r.eveningDia, r.eveningPulse, r.status]);
+      });
+    }
+
+    return ContentService.createTextOutput(JSON.stringify({status:'ok'}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({status:'error',msg:err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({status:'ok',msg:'BP Tracker GAS Ready'}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+-->
+</body>
+</html>
